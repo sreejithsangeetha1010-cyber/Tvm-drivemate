@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVM DriveMate - Acting Driver Booking</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { max-width: 540px; margin: 16px auto; padding: 0 12px; }
+    
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: white;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    h2 { margin: 0 0 12px; font-size: 17px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 12px; color: #334155; }
+    select, input {
+      width: 100%;
+      padding: 11px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      background: #f8fafc;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; margin-top: 8px; width: auto; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-warning { background: var(--accent); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+
+    .price-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .price-row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .price-total { font-weight: 700; font-size: 15px; color: var(--primary-dark); border-top: 1px solid #99f6e4; padding-top: 6px; margin-top: 6px; }
+
+    .booking-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-accepted { background: #dbeafe; color: #1d4ed8; }
+    .badge-started { background: #e0e7ff; color: #4338ca; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+
+    .hidden { display: none; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .alert-error { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>TVM DriveMate</h1>
+  <p>തിരുവനന്തപുരം സ്വന്തം കാറിനുള്ള ആക്റ്റിംഗ് ഡ്രൈവർ ബുക്കിംഗ് ആപ്പ്</p>
+</header>
+
+<div class="container">
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('customer')">കസ്റ്റമർ ബുക്കിംഗ്</button>
+    <button class="tab-btn" onclick="switchTab('driver')">ഡ്രൈവർ പാനൽ</button>
+    <button class="tab-btn" onclick="switchTab('admin')">അഡ്മിൻ</button>
+  </div>
+
+  <!-- 1. CUSTOMER TAB -->
+  <div id="tab-customer">
+    <div class="card">
+      <h2>ഡ്രൈവറെ ബുക്ക് ചെയ്യുക</h2>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+        നിലവിലെ സേവന മേഖല: <strong id="activeZoneLabel">തിരുവനന്തപുരം (TVM) മാത്രം</strong>
+      </p>
+
+      <label>നിങ്ങളുടെ പേര്</label>
+      <input type="text" id="custName" placeholder="ഉദാ: ഉണ്ണി / അരുൺ" />
+
+      <label>ഫോൺ നമ്പർ</label>
+      <input type="tel" id="custPhone" placeholder="98XXXXXXXX" />
+
+      <label>പിക്കപ്പ് സ്ഥലം</label>
+      <select id="pickupLoc"></select>
+
+      <label>നിങ്ങളുടെ കാർ തരം</label>
+      <select id="carType" onchange="updateFare()">
+        <option value="hatchback">Hatchback (Swift, i20, Alto...)</option>
+        <option value="sedan">Sedan (City, Dzire, Ciaz...)</option>
+        <option value="suv">SUV / Luxury (Innova, Fortuner, XUV...)</option>
+      </select>
+
+      <label>ട്രാൻസ്മിഷൻ</label>
+      <select id="gearType">
+        <option value="Manual">മാനുവൽ (Manual)</option>
+        <option value="Automatic">ഓട്ടോമാറ്റിക് (Automatic)</option>
+      </select>
+
+      <label>പാക്കേജ് തിരഞ്ഞെടുക്കുക</label>
+      <select id="packageType" onchange="updateFare()">
+        <option value="4hr">4 മണിക്കൂർ (സിറ്റി ഡ്രൈവ്)</option>
+        <option value="8hr">8 മണിക്കൂർ (ഹാഫ്/ഫുൾ ഡേ)</option>
+        <option value="12hr">12 മണിക്കൂർ (ഫുൾ ഡേ)</option>
+        <option value="outstation">വൺ-വേ / ഡ്രോപ്പ് (TVM ഉള്ളിൽ)</option>
+      </select>
+
+      <div class="price-box">
+        <div class="price-row"><span>അനുമാന നിരക്ക്:</span> <strong id="fareDisplay">₹550</strong></div>
+        <div class="price-row"><span>ഡ്രൈവർ വിഹിതം (80%):</span> <span id="driverShare">₹440</span></div>
+        <div class="price-row"><span>പ്ലാറ്റ്‌ഫോം കമ്മീഷൻ (20%):</span> <span id="adminShare">₹110</span></div>
+      </div>
+
+      <div id="custAlert"></div>
+      <button class="btn btn-primary" onclick="createBooking()">ഡ്രൈവറെ ബുക്ക് ചെയ്യുക</button>
+    </div>
+
+    <div class="card">
+      <h2>എന്റെ ബുക്കിംഗുകൾ (Live Status)</h2>
+      <div id="customerBookingsList"></div>
+    </div>
+  </div>
+
+  <!-- 2. DRIVER TAB -->
+  <div id="tab-driver" class="hidden">
+    <div class="card">
+      <h2>ലഭ്യമായ ട്രിപ്പുകൾ (Driver View)</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">കസ്റ്റമർ ബുക്ക് ചെയ്യുന്ന റൈഡുകൾ ഇവിടെ കാണാം.</p>
+      <div id="driverBookingsList"></div>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN TAB -->
+  <div id="tab-admin" class="hidden">
+    <div class="card">
+      <h2>സേവന മേഖല (Geo-Fence Lock)</h2>
+      <label>നിലവിലെ മോഡ് മാറ്റുക (വിപുലീകരണ ടെസ്റ്റ്)</label>
+      <select id="zoneSelect" onchange="changeZone()">
+        <option value="tvm">തിരുവനന്തപുരം ജില്ല മാത്രം (TVM Only)</option>
+        <option value="kerala">കേരളം മുഴുവൻ (Phase 2)</option>
+        <option value="india">ഇന്ത്യ മുഴുവൻ (Phase 3)</option>
+      </select>
+      <p style="font-size:12px; color:var(--muted); margin-top:8px;">
+        *TVM Only മോഡിൽ എറണാകുളം / കൊച്ചി / കോഴിക്കോട് പോലുള്ള പുറത്തുള്ള സ്ഥലങ്ങൾ ബ്ലോക്ക് ആകും.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>കണക്കുകൾ (Earnings Summary)</h2>
+      <div class="price-box">
+        <div class="price-row"><span>ആകെ ബുക്കിംഗുകൾ:</span> <strong id="statTotal">0</strong></div>
+        <div class="price-row"><span>പൂർത്തിയായ ട്രിപ്പുകൾ:</span> <strong id="statCompleted">0</strong></div>
+        <div class="price-row"><span>ആകെ വരുമാനം:</span> <strong id="statRevenue">₹0</strong></div>
+        <div class="price-row price-total"><span>നിങ്ങളുടെ കമ്മീഷൻ (20%):</span> <span id="statCommission">₹0</span></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="resetData()" style="margin-top:14px;">എല്ലാ ഡാറ്റയും റീസെറ്റ് ചെയ്യുക</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // TVM & Other Locations
+  const locations = [
+    { name: "തമ്പാനൂർ (Thampanoor)", zone: "tvm" },
+    { name: "കഴക്കൂട്ടം / ടെക്നോപാർക്ക്", zone: "tvm" },
+    { name: "പേട്ട (Pettah)", zone: "tvm" },
+    { name: "പട്ടം (Pattom)", zone: "tvm" },
+    { name: "വിമാനത്താവളം (TRV Airport)", zone: "tvm" },
+    { name: "കോവളം (Kovalam)", zone: "tvm" },
+    { name: "നെയ്യാറ്റിൻകര (Neyyattinkara)", zone: "tvm" },
+    { name: "ആറ്റിങ്ങൽ (Attingal)", zone: "tvm" },
+    { name: "കൊച്ചി / എറണാകുളം (Out of TVM)", zone: "kerala" },
+    { name: "കോഴിക്കോട് (Out of TVM)", zone: "kerala" },
+    { name: "ബെംഗളൂരു (Out of Kerala)", zone: "india" }
+  ];
+
+  const baseFares = { "4hr": 550, "8hr": 950, "12hr": 1350, "outstation": 700 };
+  const carMultipliers = { hatchback: 1, sedan: 1.15, suv: 1.35 };
+
+  let activeZone = localStorage.getItem("tvm_zone") || "tvm";
+  let bookings = JSON.parse(localStorage.getItem("tvm_bookings") || "[]");
+
+  function init() {
+    document.getElementById("zoneSelect").value = activeZone;
+    const sel = document.getElementById("pickupLoc");
+    sel.innerHTML = "";
+    locations.forEach(loc => {
+      const opt = document.createElement("option");
+      opt.value = loc.name;
+      opt.textContent = loc.name;
+      opt.dataset.zone = loc.zone;
+      sel.appendChild(opt);
+    });
+    updateZoneUI();
+    updateFare();
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll(".tab-btn").forEach((b, i) => {
+      b.classList.toggle("active", (i === 0 && tab === 'customer') || (i === 1 && tab === 'driver') || (i === 2 && tab === 'admin'));
+    });
+    document.getElementById("tab-customer").classList.toggle("hidden", tab !== 'customer');
+    document.getElementById("tab-driver").classList.toggle("hidden", tab !== 'driver');
+    document.getElementById("tab-admin").classList.toggle("hidden", tab !== 'admin');
+    renderAll();
+  }
+
+  function updateFare() {
+    const pkg = document.getElementById("packageType").value;
+    const car = document.getElementById("carType").value;
+    const total = Math.round(baseFares[pkg] * carMultipliers[car]);
+    const driver = Math.round(total * 0.8);
+    const admin = total - driver;
+
+    document.getElementById("fareDisplay").textContent = "₹" + total;
+    document.getElementById("driverShare").textContent = "₹" + driver;
+    document.getElementById("adminShare").textContent = "₹" + admin;
+  }
+
+  function changeZone() {
+    activeZone = document.getElementById("zoneSelect").value;
+    localStorage.setItem("tvm_zone", activeZone);
+    updateZoneUI();
+  }
+
+  function updateZoneUI() {
+    const labels = {
+      tvm: "തിരുവനന്തപുരം (TVM) മാത്രം",
+      kerala: "കേരളം മുഴുവൻ",
+      india: "ഇന്ത്യ മുഴുവൻ"
+    };
+    document.getElementById("activeZoneLabel").textContent = labels[activeZone];
+  }
+
+  function createBooking() {
+    const name = document.getElementById("custName").value.trim() || "Customer";
+    const phone = document.getElementById("custPhone").value.trim();
+    const sel = document.getElementById("pickupLoc");
+    const locName = sel.value;
+    const locZone = sel.options[sel.selectedIndex].dataset.zone;
+    const car = document.getElementById("carType").value;
+    const gear = document.getElementById("gearType").value;
+    const pkg = document.getElementById("packageType").value;
+    const alertBox = document.getElementById("custAlert");
+
+    // Geo-Fence Validation
+    if (activeZone === "tvm" && locZone !== "tvm") {
+      alertBox.innerHTML = `<div class="alert alert-error">ക്ഷമിക്കണം! നിലവിൽ തിരുവനന്തപുരം ജില്ലയ്ക്കുള്ളിൽ മാത്രമാണ് സർവീസ് ലഭ്യമായത്.</div>`;
+      return;
+    }
+    if (activeZone === "kerala" && locZone === "india") {
+      alertBox.innerHTML = `<div class="alert alert-error">ക്ഷമിക്കണം! കേരളത്തിന് പുറത്ത് നിലവിൽ സർവീസ് ലഭ്യമല്ല.</div>`;
+      return;
+    }
+
+    const total = Math.round(baseFares[pkg] * carMultipliers[car]);
+    const booking = {
+      id: "TVM" + Math.floor(1000 + Math.random() * 9000),
+      name, phone: phone || "നൽകിയിട്ടില്ല",
+      location: locName, car: car.toUpperCase(), gear, pkg,
+      fare: total, commission: total - Math.round(total * 0.8),
+      status: "pending",
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    bookings.unshift(booking);
+    localStorage.setItem("tvm_bookings", JSON.stringify(bookings));
+    alertBox.innerHTML = `<div class="alert alert-success">ബുക്കിംഗ് വിജയിച്ചു! (ID: ${booking.id})</div>`;
+    renderAll();
+  }
+
+  function updateStatus(id, newStatus) {
+    bookings = bookings.map(b => b.id === id ? { ...b, status: newStatus } : b);
+    localStorage.setItem("tvm_bookings", JSON.stringify(bookings));
+    renderAll();
+  }
+
+  function renderAll() {
+    // Customer List
+    const cList = document.getElementById("customerBookingsList");
+    cList.innerHTML = bookings.length === 0 ? `<p style="font-size:13px; color:var(--muted);">ബുക്കിംഗുകൾ ഒന്നുമില്ല.</p>` : "";
+    bookings.forEach(b => {
+      cList.innerHTML += `
+        <div class="booking-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${b.id} - ${b.location}</strong>
+            <span class="badge badge-${b.status}">${b.status}</span>
+          </div>
+          <div style="margin-top:4px; color:var(--muted);">
+            കാർ: ${b.car} (${b.gear}) | പാക്കേജ്: ${b.pkg} | നിരക്ക്: <strong>₹${b.fare}</strong>
+          </div>
+        </div>
+      `;
+    });
+
+    // Driver List
+    const dList = document.getElementById("driverBookingsList");
+    dList.innerHTML = bookings.length === 0 ? `<p style="font-size:13px; color:var(--muted);">പുതിയ റൈഡുകൾ ഒന്നുമില്ല.</p>` : "";
+    bookings.forEach(b => {
+      let actions = "";
+      if (b.status === "pending") {
+        actions = `<button class="btn btn-primary btn-sm" onclick="updateStatus('${b.id}','accepted')">റൈഡ് സ്വീകരിക്കുക (Accept)</button>`;
+      } else if (b.status === "accepted") {
+        actions = `<button class="btn btn-warning btn-sm" onclick="updateStatus('${b.id}','started')">ട്രിപ്പ് തുടങ്ങുക (Start)</button>`;
+      } else if (b.status === "started") {
+        actions = `<button class="btn btn-success btn-sm" onclick="updateStatus('${b.id}','completed')">ട്രിപ്പ് പൂർത്തിയാക്കുക (Complete)</button>`;
+      }
+      dList.innerHTML += `
+        <div class="booking-item">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${b.name} (${b.phone})</strong>
+            <span class="badge badge-${b.status}">${b.status}</span>
+          </div>
+          <div style="margin-top:4px;">
+            സ്ഥലം: ${b.location}<br/>
+            കാർ: ${b.car} (${b.gear}) | നിങ്ങളുടെ വരുമാനം: <strong>₹${b.fare - b.commission}</strong>
+          </div>
+          ${actions}
+        </div>
+      `;
+    });
+
+    // Admin Stats
+    const completed = bookings.filter(b => b.status === "completed");
+    const revenue = completed.reduce((sum, b) => sum + b.fare, 0);
+    const comm = completed.reduce((sum, b) => sum + b.commission, 0);
+    document.getElementById("statTotal").textContent = bookings.length;
+    document.getElementById("statCompleted").textContent = completed.length;
+    document.getElementById("statRevenue").textContent = "₹" + revenue;
+    document.getElementById("statCommission").textContent = "₹" + comm;
+  }
+
+  function resetData() {
+    if (confirm("എല്ലാ ബുക്കിംഗ് ഡാറ്റയും മായ്ക്കണോ?")) {
+      bookings = [];
+      localStorage.removeItem("tvm_bookings");
+      renderAll();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
